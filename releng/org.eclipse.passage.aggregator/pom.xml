@@ -45,6 +45,10 @@
 		<module>../../features/org.eclipse.passage.lic.bc.feature</module>
 		<module>../../tests/org.eclipse.passage.lic.bc.tests</module>
 		
+		<module>../../bundles/org.eclipse.passage.lic.security</module>
+		<module>../../features/org.eclipse.passage.lic.security.feature</module>
+		<module>../../tests/org.eclipse.passage.lic.security.tests</module>
+
 		<module>../../bundles/org.eclipse.passage.lic.oshi</module>
 		<module>../../features/org.eclipse.passage.lic.oshi.feature</module>
 		<module>../../tests/org.eclipse.passage.lic.oshi.tests</module>

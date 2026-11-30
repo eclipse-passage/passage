@@ -49,6 +49,11 @@
          id="org.eclipse.passage.lic.bc.feature"
          version="0.0.0"/>
          
+   <includes
+         id="org.eclipse.passage.lic.security.feature"
+         version="0.0.0"/>
+         
+
    <plugin
          id="org.eclipse.passage.lic.execute.branding"
          download-size="0"
