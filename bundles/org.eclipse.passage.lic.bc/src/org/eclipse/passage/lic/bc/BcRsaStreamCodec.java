@@ -33,19 +33,12 @@ import org.eclipse.passage.lic.security.NativeRsaKeys;
 public final class BcRsaStreamCodec implements StreamCodec {
 
 	private final Supplier<LicensedProduct> product;
-	private final EncryptionAlgorithm algorithm;
-	private final EncryptionKeySize keySize;
+	private final EncryptionAlgorithm algorithm = new EncryptionAlgorithm.RSA();
+	private final EncryptionKeySize keySize = new EncryptionKeySize.Of(2048);
 	private final Provider provider = new BouncyCastleProvider();
 
-	public BcRsaStreamCodec(Supplier<LicensedProduct> product, EncryptionAlgorithm algorithm,
-			EncryptionKeySize keySize) {
-		this.product = product;
-		this.algorithm = algorithm;
-		this.keySize = keySize;
-	}
-
 	public BcRsaStreamCodec(Supplier<LicensedProduct> product) {
-		this(product, new EncryptionAlgorithm.Default(), new EncryptionKeySize.Default());
+		this.product = product;
 	}
 
 	@Override
@@ -63,7 +56,7 @@ public final class BcRsaStreamCodec implements StreamCodec {
 		return keySize;
 	}
 
-	@SuppressWarnings("resource")
+	@SuppressWarnings({ "resource", "restriction" })
 	@Override
 	public void createKeyPair(OutputStream publicKey, OutputStream privateKey, String username, String password)
 			throws LicensingException {
@@ -74,7 +67,7 @@ public final class BcRsaStreamCodec implements StreamCodec {
 		new NativeRsaKeys(product, algorithm, keySize, provider).generateKeys(privateKey, publicKey);
 	}
 
-	@SuppressWarnings("resource")
+	@SuppressWarnings({ "resource", "restriction" })
 	@Override
 	public void encode(InputStream input, OutputStream output, InputStream key, String username, String password)
 			throws LicensingException {
@@ -86,7 +79,7 @@ public final class BcRsaStreamCodec implements StreamCodec {
 		new NativeRsaKeys(product, algorithm, keySize, provider).encode(input, output, key);
 	}
 
-	@SuppressWarnings("resource")
+	@SuppressWarnings({ "resource", "restriction" })
 	@Override
 	public void decode(InputStream input, OutputStream output, InputStream key, DigestExpectation digest)
 			throws LicensingException {
@@ -95,6 +88,11 @@ public final class BcRsaStreamCodec implements StreamCodec {
 		Objects.requireNonNull(key, "BcRsaStreamCodec::decode::key"); //$NON-NLS-1$ ;
 		Objects.requireNonNull(digest, "BcRsaStreamCodec::decode::digest"); //$NON-NLS-1$
 		new NativeRsaKeys(product, algorithm, keySize, provider).decode(input, output, key, digest);
+	}
+
+	@Override
+	public String toString() {
+		return BouncyCastleProvider.PROVIDER_NAME + ";" + algorithm.name() + ";" + keySize.size(); //$NON-NLS-1$ //$NON-NLS-2$
 	}
 
 }

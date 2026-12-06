@@ -146,6 +146,11 @@ public interface StreamCodec extends Service<LicensedProduct> {
 			delegate.decode(input, output, key, digest);
 		}
 
+		@Override
+		public String toString() {
+			return delegate.toString();
+		}
+
 	}
 
 }
