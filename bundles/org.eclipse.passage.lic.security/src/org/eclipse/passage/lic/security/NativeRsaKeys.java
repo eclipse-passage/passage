@@ -26,6 +26,7 @@ import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.NoSuchAlgorithmException;
 import java.security.PrivateKey;
+import java.security.Provider;
 import java.security.PublicKey;
 import java.security.interfaces.RSAPublicKey;
 import java.security.spec.MGF1ParameterSpec;
@@ -33,6 +34,7 @@ import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.Base64;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Supplier;
 
 import javax.crypto.Cipher;
@@ -46,7 +48,7 @@ import org.eclipse.passage.lic.api.io.EncryptionAlgorithm;
 import org.eclipse.passage.lic.api.io.EncryptionKeySize;
 import org.eclipse.passage.lic.internal.security.i18n.SecurityMessages;
 
-final class NativeRsaKeys {
+public final class NativeRsaKeys {
 
 	private static final String PRIVATE_KEY = "PRIVATE KEY"; //$NON-NLS-1$
 	private static final String PUBLIC_KEY = "PUBLIC KEY"; //$NON-NLS-1$
@@ -54,12 +56,21 @@ final class NativeRsaKeys {
 	private final Supplier<LicensedProduct> product;
 	private final EncryptionAlgorithm algorithm;
 	private final EncryptionKeySize keySize;
+	private final Optional<Provider> provider;
 
-	NativeRsaKeys(Supplier<LicensedProduct> product, EncryptionAlgorithm algorithm, EncryptionKeySize keySize) {
-		super();
+	public NativeRsaKeys(Supplier<LicensedProduct> product, EncryptionAlgorithm algorithm, EncryptionKeySize keySize) {
 		this.product = Objects.requireNonNull(product);
 		this.algorithm = Objects.requireNonNull(algorithm);
 		this.keySize = Objects.requireNonNull(keySize);
+		this.provider = Optional.empty();
+	}
+
+	public NativeRsaKeys(Supplier<LicensedProduct> product, EncryptionAlgorithm algorithm, EncryptionKeySize keySize,
+			Provider provider) {
+		this.product = Objects.requireNonNull(product);
+		this.algorithm = Objects.requireNonNull(algorithm);
+		this.keySize = Objects.requireNonNull(keySize);
+		this.provider = Optional.of(provider);
 	}
 
 	private void verifyKey(DigestExpectation digest, byte[] key) throws LicensingException {
@@ -73,16 +84,18 @@ final class NativeRsaKeys {
 				String.format(SecurityMessages.getString("NativeRsaKeys_encode_error_digest"), product)); //$NON-NLS-1$
 	}
 
-	void generateKeys(OutputStream publicKey, OutputStream privateKey) throws LicensingException {
+	public void generateKeys(OutputStream publicKey, OutputStream privateKey) throws LicensingException {
 		try {
-			KeyPairGenerator keyGen = KeyPairGenerator.getInstance(algorithm.name());
-			keyGen.initialize(keySize.size());
-			KeyPair pair = keyGen.generateKeyPair();
+			KeyPairGenerator generator = provider.isPresent()
+					? KeyPairGenerator.getInstance(algorithm.name(), provider.get())
+					: KeyPairGenerator.getInstance(algorithm.name());
+			generator.initialize(keySize.size());
+			KeyPair pair = generator.generateKeyPair();
 			persist(pair.getPrivate(), //
-					PRIVATE_KEY, publicKey, //
+					PRIVATE_KEY, privateKey, //
 					"NativeRsaKeys_create_keys_error_private"); //$NON-NLS-1$
 			persist(pair.getPublic(), //
-					PUBLIC_KEY, privateKey, //
+					PUBLIC_KEY, publicKey, //
 					"NativeRsaKeys_create_keys_error_public");//$NON-NLS-1$
 		} catch (NoSuchAlgorithmException e) {
 			throw new LicensingException(e);
@@ -120,11 +133,12 @@ final class NativeRsaKeys {
 		return String.format("-----END %s-----", type); //$NON-NLS-1$
 	}
 
-	void encode(InputStream input, OutputStream output, InputStream key) throws LicensingException {
+	public void encode(InputStream input, OutputStream output, InputStream key) throws LicensingException {
 		try {
 			byte[] all = key.readAllBytes();
 			X509EncodedKeySpec spec = new X509EncodedKeySpec(decode64(all, PUBLIC_KEY));
-			KeyFactory factory = KeyFactory.getInstance(algorithm.name());
+			KeyFactory factory = provider.isPresent() ? KeyFactory.getInstance(algorithm.name(), provider.get())
+					: KeyFactory.getInstance(algorithm.name());
 			PublicKey pk = factory.generatePublic(spec);
 			int max = ((RSAPublicKey) pk).getModulus().bitLength() / 8 - 66;
 			processFile(input, output, pk, Cipher.ENCRYPT_MODE, max);
@@ -133,13 +147,14 @@ final class NativeRsaKeys {
 		}
 	}
 
-	void decode(InputStream input, OutputStream output, InputStream key, DigestExpectation digest)
+	public void decode(InputStream input, OutputStream output, InputStream key, DigestExpectation digest)
 			throws LicensingException {
 		try {
 			byte[] all = key.readAllBytes();
 			verifyKey(digest, all);
 			PKCS8EncodedKeySpec spec = new PKCS8EncodedKeySpec(decode64(all, PRIVATE_KEY));
-			KeyFactory factory = KeyFactory.getInstance(algorithm.name());
+			KeyFactory factory = provider.isPresent() ? KeyFactory.getInstance(algorithm.name(), provider.get())
+					: KeyFactory.getInstance(algorithm.name());
 			PrivateKey pk = factory.generatePrivate(spec);
 			int max = ((java.security.interfaces.RSAPrivateKey) pk).getModulus().bitLength() / 8;
 			processFile(input, output, pk, Cipher.DECRYPT_MODE, max);
@@ -160,7 +175,9 @@ final class NativeRsaKeys {
 
 	private void processFile(InputStream input, OutputStream output, Key key, int mode, int max) throws Exception {
 		// FIXME: AF: perhaps we need to introduce EncryptionTransformationList
-		Cipher cipher = Cipher.getInstance("RSA/ECB/OAEPWithSHA-256AndMGF1Padding"); //$NON-NLS-1$
+		String transformation = "RSA/ECB/OAEPWithSHA-256AndMGF1Padding"; //$NON-NLS-1$
+		Cipher cipher = provider.isPresent() ? Cipher.getInstance(transformation, provider.get())
+				: Cipher.getInstance(transformation);
 		OAEPParameterSpec oaep = new OAEPParameterSpec(//
 				"SHA-256", //$NON-NLS-1$
 				"MGF1", //$NON-NLS-1$

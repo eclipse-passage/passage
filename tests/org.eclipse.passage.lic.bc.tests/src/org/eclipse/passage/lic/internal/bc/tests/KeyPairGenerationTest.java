@@ -28,8 +28,6 @@ import java.util.Objects;
 
 import org.eclipse.passage.lic.api.LicensingException;
 import org.eclipse.passage.lic.api.io.DigestExpectation;
-import org.eclipse.passage.lic.api.io.StreamCodec;
-import org.eclipse.passage.lic.api.io.StreamCodec.Smart;
 import org.eclipse.passage.lic.base.io.FileContent;
 import org.eclipse.passage.lic.base.io.PassageFileExtension;
 import org.eclipse.passage.lic.bc.BcStreamCodec;
@@ -37,6 +35,10 @@ import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("restriction")
 public final class KeyPairGenerationTest extends BcStreamCodecTest {
+
+	public KeyPairGenerationTest() {
+		super(BcStreamCodec::new);
+	}
 
 	@Test
 	public void generationSucceeds() throws IOException {
@@ -86,7 +88,7 @@ public final class KeyPairGenerationTest extends BcStreamCodecTest {
 				InputStream target = new FileInputStream(origin.toFile()); //
 				OutputStream destination = new FileOutputStream(encoded.toFile()); //
 				InputStream key = new FileInputStream(pair.secondInfo().toFile())) {
-			new BcStreamCodec(this::product).encode(target, destination, key, user, pass);
+			codec().encode(target, destination, key, user, pass);
 		} catch (LicensingException e) {
 			fail("Encoding is not supposed to fail on valid data"); //$NON-NLS-1$
 		}
@@ -96,7 +98,7 @@ public final class KeyPairGenerationTest extends BcStreamCodecTest {
 				InputStream target = new FileInputStream(encoded.toFile()); //
 				OutputStream destination = new FileOutputStream(decoded.toFile()); //
 				InputStream key = new FileInputStream(pair.firstInfo().toFile())) {
-			new BcStreamCodec(this::product).decode(target, destination, key, new DigestExpectation.None());
+			codec().decode(target, destination, key, new DigestExpectation.None());
 		} catch (LicensingException e) {
 			e.printStackTrace();
 			fail("Decoding is not supposed to fail on valid data"); //$NON-NLS-1$
@@ -175,10 +177,6 @@ public final class KeyPairGenerationTest extends BcStreamCodecTest {
 
 	private <I> PairInfo<I> pair(ThrowingCtor<I> ctor) throws IOException {
 		return pair(ctor, "test-user", "test-pass-word");//$NON-NLS-1$//$NON-NLS-2$
-	}
-
-	private Smart codec() {
-		return new StreamCodec.Smart(new BcStreamCodec(this::product));
 	}
 
 }
