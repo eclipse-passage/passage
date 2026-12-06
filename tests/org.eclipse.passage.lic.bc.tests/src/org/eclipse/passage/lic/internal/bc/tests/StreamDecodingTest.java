@@ -40,6 +40,10 @@ import org.junit.jupiter.api.Test;
 @SuppressWarnings("restriction")
 public final class StreamDecodingTest extends BcStreamCodecTest {
 
+	public StreamDecodingTest() {
+		super(BcStreamCodec::new);
+	}
+
 	@Test
 	public void decodingIsFunctional() throws IOException {
 		Path[] actors;
@@ -47,7 +51,7 @@ public final class StreamDecodingTest extends BcStreamCodecTest {
 			actors = decode();
 		} catch (LicensingException e) {
 			fail("Decoding for valid data is not supposed to fail"); //$NON-NLS-1$
-			throw new RuntimeException();// unreachable
+			throw new AssertionError();// unreachable
 		}
 		Path origin = actors[0];
 		Path encoded = actors[1];
@@ -101,7 +105,7 @@ public final class StreamDecodingTest extends BcStreamCodecTest {
 				InputStream source = new FileInputStream(origin.toFile());
 				OutputStream destination = new FileOutputStream(encoded.toFile());
 				InputStream key = new FileInputStream(privateKey.toFile())) {
-			new BcStreamCodec(this::product).encode(source, destination, key, user, pass);
+			codec().encode(source, destination, key, user, pass);
 		} catch (LicensingException e) {
 			fail("Failed to encode a file: check corresponding tests set"); //$NON-NLS-1$
 		}
@@ -154,7 +158,7 @@ public final class StreamDecodingTest extends BcStreamCodecTest {
 
 	private void decodeNull(InputStream input, OutputStream output, InputStream key, DigestExpectation digest) {
 		try {
-			new BcStreamCodec(this::product).decode(input, output, key, digest);
+			codec().decode(input, output, key, digest);
 		} catch (LicensingException e) {
 			fail("Incorrect incoming data are not intended to cause any decoding activity"); //$NON-NLS-1$
 		}
@@ -188,7 +192,7 @@ public final class StreamDecodingTest extends BcStreamCodecTest {
 				InputStream source = new FileInputStream(encoded.toFile());
 				OutputStream destination = new FileOutputStream(decoded.toFile());
 				InputStream key = new FileInputStream(publicKey.apply(pair).toFile())) {
-			new BcStreamCodec(this::product).decode(source, destination, key, digest.forKey(pair.firstInfo()));
+			codec().decode(source, destination, key, digest.forKey(pair.firstInfo()));
 		}
 		return new Path[] { origin, encoded, decoded };
 	}

@@ -24,20 +24,26 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 import org.eclipse.passage.lic.api.LicensedProduct;
 import org.eclipse.passage.lic.api.LicensingException;
 import org.eclipse.passage.lic.api.io.StreamCodec;
+import org.eclipse.passage.lic.api.io.StreamCodec.Smart;
 import org.eclipse.passage.lic.base.BaseLicensedProduct;
 import org.eclipse.passage.lic.base.io.PassageFileExtension;
-import org.eclipse.passage.lic.bc.BcStreamCodec;
 import org.junit.jupiter.api.io.TempDir;
 
-@SuppressWarnings("restriction")
 abstract class BcStreamCodecTest {
 
 	@TempDir
 	public File root;
+	private final Function<Supplier<LicensedProduct>, StreamCodec> codec;
+
+	protected BcStreamCodecTest(Function<Supplier<LicensedProduct>, StreamCodec> codec) {
+		this.codec = codec;
+	}
 
 	protected final void assertFileExists(Path file) {
 		assertTrue(Files.exists(file));
@@ -51,9 +57,8 @@ abstract class BcStreamCodecTest {
 	protected final <I> PairInfo<I> pair(ThrowingCtor<I> ctor, String user, String pass) throws IOException {
 		Path pub = new TmpFile(root).keyFile(new PassageFileExtension.PublicKey());
 		Path secret = new TmpFile(root).keyFile(new PassageFileExtension.PrivateKey());
-		StreamCodec.Smart codec = new StreamCodec.Smart(new BcStreamCodec(this::product));
 		try {
-			codec.createKeyPair(pub, secret, user, pass);
+			codec().createKeyPair(pub, secret, user, pass);
 		} catch (LicensingException e) {
 			fail("PGP key pair generation on valid data is not supposed to fail"); //$NON-NLS-1$
 		}
@@ -66,6 +71,10 @@ abstract class BcStreamCodecTest {
 
 	protected final OutputStream anOutput() {
 		return new ByteArrayOutputStream();
+	}
+
+	protected final Smart codec() {
+		return new StreamCodec.Smart(codec.apply(this::product));
 	}
 
 	protected final LicensedProduct product() {

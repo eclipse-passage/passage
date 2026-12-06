@@ -29,7 +29,6 @@ import java.nio.file.Path;
 import java.util.Objects;
 
 import org.eclipse.passage.lic.api.LicensingException;
-import org.eclipse.passage.lic.api.io.StreamCodec;
 import org.eclipse.passage.lic.base.io.FileContent;
 import org.eclipse.passage.lic.base.io.PassageFileExtension;
 import org.eclipse.passage.lic.bc.BcStreamCodec;
@@ -37,6 +36,10 @@ import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("restriction")
 public final class StreamEncodingTest extends BcStreamCodecTest {
+
+	public StreamEncodingTest() {
+		super(BcStreamCodec::new);
+	}
 
 	@Test
 	public void encodingIsFunctional() throws IOException {
@@ -52,7 +55,7 @@ public final class StreamEncodingTest extends BcStreamCodecTest {
 				InputStream source = new FileInputStream(victim.toFile());
 				OutputStream destination = new FileOutputStream(encoded.toFile());
 				InputStream key = new FileInputStream(privateKey(user, pass).toFile())) {
-			new BcStreamCodec(this::product).encode(source, destination, key, user, pass);
+			codec().encode(source, destination, key, user, pass);
 		} catch (LicensingException e) {
 			fail("Encoding for valid data is not supposed to fail"); //$NON-NLS-1$
 		}
@@ -144,7 +147,7 @@ public final class StreamEncodingTest extends BcStreamCodecTest {
 	private Path privateKey(String user, String pass) throws IOException {
 		Path key = new TmpFile(root).keyFile(new PassageFileExtension.PrivateKey());
 		try {
-			new StreamCodec.Smart(new BcStreamCodec(this::product)).createKeyPair(//
+			codec().createKeyPair(//
 					new TmpFile(root).keyFile(new PassageFileExtension.PublicKey()), //
 					key, user, pass);
 		} catch (LicensingException e) {
@@ -159,7 +162,7 @@ public final class StreamEncodingTest extends BcStreamCodecTest {
 
 	private void encodeNull(InputStream input, OutputStream output, InputStream key, String user, String pass) {
 		try {
-			new BcStreamCodec(this::product).encode(input, output, key, user, pass);
+			codec().encode(input, output, key, user, pass);
 		} catch (LicensingException e) {
 			fail("Incorrect incoming data are not intended to cause any encoding activity"); //$NON-NLS-1$
 		}

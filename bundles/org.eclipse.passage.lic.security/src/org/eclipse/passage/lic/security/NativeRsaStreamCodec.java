@@ -64,7 +64,7 @@ public final class NativeRsaStreamCodec implements StreamCodec {
 		Objects.requireNonNull(privateKey, "NativeRsaStreamCodec::createKeyPair::privateKey"); //$NON-NLS-1$
 		Objects.requireNonNull(username, "NativeRsaStreamCodec::createKeyPair::username"); //$NON-NLS-1$
 		Objects.requireNonNull(password, "NativeRsaStreamCodec::createKeyPair::password"); //$NON-NLS-1$
-		new NativeRsaKeys(product, algorithm, keySize).generateKeys(publicKey, privateKey);
+		new NativeRsaKeys(product, algorithm, keySize).generateKeys(privateKey, publicKey);
 	}
 
 	@SuppressWarnings("resource")

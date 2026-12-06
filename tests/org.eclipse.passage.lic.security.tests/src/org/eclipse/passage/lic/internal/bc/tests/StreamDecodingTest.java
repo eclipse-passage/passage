@@ -47,7 +47,7 @@ public final class StreamDecodingTest extends NativeStreamCodecTest {
 			actors = decode();
 		} catch (LicensingException e) {
 			fail("Decoding for valid data is not supposed to fail"); //$NON-NLS-1$
-			throw new RuntimeException();// unreachable
+			throw new AssertionError();// unreachable
 		}
 		Path origin = actors[0];
 		Path encoded = actors[1];
