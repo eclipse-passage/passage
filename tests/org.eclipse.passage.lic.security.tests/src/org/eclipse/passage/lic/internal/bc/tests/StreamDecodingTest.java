@@ -34,7 +34,7 @@ import org.eclipse.passage.lic.api.io.DigestExpectation;
 import org.eclipse.passage.lic.base.io.BaseDigestExpectation;
 import org.eclipse.passage.lic.base.io.FileContent;
 import org.eclipse.passage.lic.security.NativeDigest;
-import org.eclipse.passage.lic.security.NativeStreamCodec;
+import org.eclipse.passage.lic.security.NativeRsaStreamCodec;
 import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("restriction")
@@ -101,7 +101,7 @@ public final class StreamDecodingTest extends NativeStreamCodecTest {
 				InputStream source = new FileInputStream(origin.toFile());
 				OutputStream destination = new FileOutputStream(encoded.toFile());
 				InputStream key = new FileInputStream(privateKey.toFile())) {
-			new NativeStreamCodec(this::product).encode(source, destination, key, user, pass);
+			new NativeRsaStreamCodec(this::product).encode(source, destination, key, user, pass);
 		} catch (LicensingException e) {
 			fail("Failed to encode a file: check corresponding tests set"); //$NON-NLS-1$
 		}
@@ -154,7 +154,7 @@ public final class StreamDecodingTest extends NativeStreamCodecTest {
 
 	private void decodeNull(InputStream input, OutputStream output, InputStream key, DigestExpectation digest) {
 		try {
-			new NativeStreamCodec(this::product).decode(input, output, key, digest);
+			new NativeRsaStreamCodec(this::product).decode(input, output, key, digest);
 		} catch (LicensingException e) {
 			fail("Incorrect incoming data are not intended to cause any decoding activity"); //$NON-NLS-1$
 		}
@@ -188,7 +188,7 @@ public final class StreamDecodingTest extends NativeStreamCodecTest {
 				InputStream source = new FileInputStream(encoded.toFile());
 				OutputStream destination = new FileOutputStream(decoded.toFile());
 				InputStream key = new FileInputStream(publicKey.apply(pair).toFile())) {
-			new NativeStreamCodec(this::product).decode(source, destination, key, digest.forKey(pair.firstInfo()));
+			new NativeRsaStreamCodec(this::product).decode(source, destination, key, digest.forKey(pair.firstInfo()));
 		}
 		return new Path[] { origin, encoded, decoded };
 	}

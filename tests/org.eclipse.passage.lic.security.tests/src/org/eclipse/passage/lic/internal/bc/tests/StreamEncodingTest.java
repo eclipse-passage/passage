@@ -32,7 +32,7 @@ import org.eclipse.passage.lic.api.LicensingException;
 import org.eclipse.passage.lic.api.io.StreamCodec;
 import org.eclipse.passage.lic.base.io.FileContent;
 import org.eclipse.passage.lic.base.io.PassageFileExtension;
-import org.eclipse.passage.lic.security.NativeStreamCodec;
+import org.eclipse.passage.lic.security.NativeRsaStreamCodec;
 import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("restriction")
@@ -52,7 +52,7 @@ public final class StreamEncodingTest extends NativeStreamCodecTest {
 				InputStream source = new FileInputStream(victim.toFile());
 				OutputStream destination = new FileOutputStream(encoded.toFile());
 				InputStream key = new FileInputStream(privateKey(user, pass).toFile())) {
-			new NativeStreamCodec(this::product).encode(source, destination, key, user, pass);
+			new NativeRsaStreamCodec(this::product).encode(source, destination, key, user, pass);
 		} catch (LicensingException e) {
 			fail("Encoding for valid data is not supposed to fail"); //$NON-NLS-1$
 		}
@@ -75,7 +75,7 @@ public final class StreamEncodingTest extends NativeStreamCodecTest {
 				InputStream source = new FileInputStream(new TmpFile(root).fileWithContent().toFile());
 				OutputStream destination = anOutput();
 				InputStream key = new FileInputStream(new TmpFile(root).fileWithRandomContent(1024).toFile());) {
-			new NativeStreamCodec(this::product).encode(//
+			new NativeRsaStreamCodec(this::product).encode(//
 					source, destination, key, "user", "pass");//$NON-NLS-1$ //$NON-NLS-2$
 		} catch (LicensingException e) {
 			assertTrue(e.getMessage().contains("key")); //$NON-NLS-1$
@@ -144,7 +144,7 @@ public final class StreamEncodingTest extends NativeStreamCodecTest {
 	private Path privateKey(String user, String pass) throws IOException {
 		Path key = new TmpFile(root).keyFile(new PassageFileExtension.PrivateKey());
 		try {
-			new StreamCodec.Smart(new NativeStreamCodec(this::product)).createKeyPair(//
+			new StreamCodec.Smart(new NativeRsaStreamCodec(this::product)).createKeyPair(//
 					new TmpFile(root).keyFile(new PassageFileExtension.PublicKey()), //
 					key, user, pass);
 		} catch (LicensingException e) {
@@ -159,7 +159,7 @@ public final class StreamEncodingTest extends NativeStreamCodecTest {
 
 	private void encodeNull(InputStream input, OutputStream output, InputStream key, String user, String pass) {
 		try {
-			new NativeStreamCodec(this::product).encode(input, output, key, user, pass);
+			new NativeRsaStreamCodec(this::product).encode(input, output, key, user, pass);
 		} catch (LicensingException e) {
 			fail("Incorrect incoming data are not intended to cause any encoding activity"); //$NON-NLS-1$
 		}

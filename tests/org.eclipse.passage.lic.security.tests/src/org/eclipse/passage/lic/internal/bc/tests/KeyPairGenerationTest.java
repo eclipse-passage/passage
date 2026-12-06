@@ -32,7 +32,7 @@ import org.eclipse.passage.lic.api.io.StreamCodec;
 import org.eclipse.passage.lic.api.io.StreamCodec.Smart;
 import org.eclipse.passage.lic.base.io.FileContent;
 import org.eclipse.passage.lic.base.io.PassageFileExtension;
-import org.eclipse.passage.lic.security.NativeStreamCodec;
+import org.eclipse.passage.lic.security.NativeRsaStreamCodec;
 import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("restriction")
@@ -86,7 +86,7 @@ public final class KeyPairGenerationTest extends NativeStreamCodecTest {
 				InputStream target = new FileInputStream(origin.toFile()); //
 				OutputStream destination = new FileOutputStream(encoded.toFile()); //
 				InputStream key = new FileInputStream(pair.secondInfo().toFile())) {
-			new NativeStreamCodec(this::product).encode(target, destination, key, user, pass);
+			new NativeRsaStreamCodec(this::product).encode(target, destination, key, user, pass);
 		} catch (LicensingException e) {
 			fail("Encoding is not supposed to fail on valid data"); //$NON-NLS-1$
 		}
@@ -96,7 +96,7 @@ public final class KeyPairGenerationTest extends NativeStreamCodecTest {
 				InputStream target = new FileInputStream(encoded.toFile()); //
 				OutputStream destination = new FileOutputStream(decoded.toFile()); //
 				InputStream key = new FileInputStream(pair.firstInfo().toFile())) {
-			new NativeStreamCodec(this::product).decode(target, destination, key, new DigestExpectation.None());
+			new NativeRsaStreamCodec(this::product).decode(target, destination, key, new DigestExpectation.None());
 		} catch (LicensingException e) {
 			e.printStackTrace();
 			fail("Decoding is not supposed to fail on valid data"); //$NON-NLS-1$
@@ -178,7 +178,7 @@ public final class KeyPairGenerationTest extends NativeStreamCodecTest {
 	}
 
 	private Smart codec() {
-		return new StreamCodec.Smart(new NativeStreamCodec(this::product));
+		return new StreamCodec.Smart(new NativeRsaStreamCodec(this::product));
 	}
 
 }

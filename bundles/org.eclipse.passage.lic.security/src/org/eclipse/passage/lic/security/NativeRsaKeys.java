@@ -46,7 +46,7 @@ import org.eclipse.passage.lic.api.io.EncryptionAlgorithm;
 import org.eclipse.passage.lic.api.io.EncryptionKeySize;
 import org.eclipse.passage.lic.internal.security.i18n.SecurityMessages;
 
-final class NativeKeys {
+final class NativeRsaKeys {
 
 	private static final String PRIVATE_KEY = "PRIVATE KEY"; //$NON-NLS-1$
 	private static final String PUBLIC_KEY = "PUBLIC KEY"; //$NON-NLS-1$
@@ -55,7 +55,7 @@ final class NativeKeys {
 	private final EncryptionAlgorithm algorithm;
 	private final EncryptionKeySize keySize;
 
-	NativeKeys(Supplier<LicensedProduct> product, EncryptionAlgorithm algorithm, EncryptionKeySize keySize) {
+	NativeRsaKeys(Supplier<LicensedProduct> product, EncryptionAlgorithm algorithm, EncryptionKeySize keySize) {
 		super();
 		this.product = Objects.requireNonNull(product);
 		this.algorithm = Objects.requireNonNull(algorithm);
@@ -70,7 +70,7 @@ final class NativeKeys {
 			return;
 		}
 		throw new LicensingException(//
-				String.format(SecurityMessages.getString("NativeKeys_encode_error_digest"), product)); //$NON-NLS-1$
+				String.format(SecurityMessages.getString("NativeRsaKeys_encode_error_digest"), product)); //$NON-NLS-1$
 	}
 
 	void generateKeys(OutputStream publicKey, OutputStream privateKey) throws LicensingException {
@@ -80,10 +80,10 @@ final class NativeKeys {
 			KeyPair pair = keyGen.generateKeyPair();
 			persist(pair.getPrivate(), //
 					PRIVATE_KEY, publicKey, //
-					"NativeKeys_create_keys_error_private"); //$NON-NLS-1$
+					"NativeRsaKeys_create_keys_error_private"); //$NON-NLS-1$
 			persist(pair.getPublic(), //
 					PUBLIC_KEY, privateKey, //
-					"NativeKeys_create_keys_error_public");//$NON-NLS-1$
+					"NativeRsaKeys_create_keys_error_public");//$NON-NLS-1$
 		} catch (NoSuchAlgorithmException e) {
 			throw new LicensingException(e);
 		}

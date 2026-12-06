@@ -30,7 +30,7 @@ import org.eclipse.passage.lic.api.LicensingException;
 import org.eclipse.passage.lic.api.io.StreamCodec;
 import org.eclipse.passage.lic.base.BaseLicensedProduct;
 import org.eclipse.passage.lic.base.io.PassageFileExtension;
-import org.eclipse.passage.lic.security.NativeStreamCodec;
+import org.eclipse.passage.lic.security.NativeRsaStreamCodec;
 import org.junit.jupiter.api.io.TempDir;
 
 @SuppressWarnings("restriction")
@@ -51,7 +51,7 @@ abstract class NativeStreamCodecTest {
 	protected final <I> PairInfo<I> pair(ThrowingCtor<I> ctor, String user, String pass) throws IOException {
 		Path pub = new TmpFile(root).keyFile(new PassageFileExtension.PublicKey());
 		Path secret = new TmpFile(root).keyFile(new PassageFileExtension.PrivateKey());
-		StreamCodec.Smart codec = new StreamCodec.Smart(new NativeStreamCodec(this::product));
+		StreamCodec.Smart codec = new StreamCodec.Smart(new NativeRsaStreamCodec(this::product));
 		try {
 			codec.createKeyPair(pub, secret, user, pass);
 		} catch (LicensingException e) {
