@@ -103,4 +103,9 @@ public final class BcStreamCodec implements StreamCodec {
 				.produce(key, digest);
 	}
 
+	@Override
+	public String toString() {
+		return BouncyCastleProvider.PROVIDER_NAME + ";" + algorithm.name() + ";" + keySize.size(); //$NON-NLS-1$ //$NON-NLS-2$
+	}
+
 }

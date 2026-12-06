@@ -27,18 +27,11 @@ import org.eclipse.passage.lic.api.io.StreamCodec;
 public final class NativeRsaStreamCodec implements StreamCodec {
 
 	private final Supplier<LicensedProduct> product;
-	private final EncryptionAlgorithm algorithm;
-	private final EncryptionKeySize keySize;
+	private final EncryptionAlgorithm algorithm = new EncryptionAlgorithm.RSA();
+	private final EncryptionKeySize keySize = new EncryptionKeySize.Of(2048);
 
 	public NativeRsaStreamCodec(Supplier<LicensedProduct> product) {
-		this(product, new EncryptionAlgorithm.RSA(), new EncryptionKeySize.Of(2048));
-	}
-
-	private NativeRsaStreamCodec(Supplier<LicensedProduct> product, EncryptionAlgorithm algorithm,
-			EncryptionKeySize keySize) {
 		this.product = product;
-		this.algorithm = algorithm;
-		this.keySize = keySize;
 	}
 
 	@Override
@@ -88,6 +81,11 @@ public final class NativeRsaStreamCodec implements StreamCodec {
 		Objects.requireNonNull(key, "NativeRsaStreamCodec::decode::key"); //$NON-NLS-1$ ;
 		Objects.requireNonNull(digest, "NativeRsaStreamCodec::decode::digest"); //$NON-NLS-1$
 		new NativeRsaKeys(product, algorithm, keySize).decode(input, output, key, digest);
+	}
+
+	@Override
+	public String toString() {
+		return "NATIVE" + ";" + algorithm.name() + ";" + keySize.size(); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
 	}
 
 }
