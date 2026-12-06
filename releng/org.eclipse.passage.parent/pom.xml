@@ -41,8 +41,7 @@
 		<eclipse-repo.url>https://repo.eclipse.org/content/repositories/cbi/</eclipse-repo.url>
 		<cbi-snapshots-repo.url>https://repo.eclipse.org/content/repositories/cbi-snapshots/</cbi-snapshots-repo.url>
 
-		<releaseVersion>4.42</releaseVersion>
-		<eclipse-sdk-repo>https://download.eclipse.org/eclipse/updates/${releaseVersion}-I-builds</eclipse-sdk-repo>
+		<eclipse-sdk-repo>https://download.eclipse.org/eclipse/updates/latest/</eclipse-sdk-repo>
 		<eclipserun-repo>${eclipse-sdk-repo}</eclipserun-repo>
 		<comparator.repo>${eclipse-sdk-repo}</comparator.repo>
 		<released.baseline>https://download.eclipse.org/passage/updates/release/latest/</released.baseline>
