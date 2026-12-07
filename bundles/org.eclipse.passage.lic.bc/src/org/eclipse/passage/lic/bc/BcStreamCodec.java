@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2020, 2025 ArSysOp
+ * Copyright (c) 2020, 2026 ArSysOp
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
@@ -29,6 +29,7 @@ import org.eclipse.passage.lic.api.io.StreamCodec;
 /**
  * @since 1.1
  */
+@Deprecated(forRemoval = true, since = "4.9 (removal in 2027-12 or later)")
 public final class BcStreamCodec implements StreamCodec {
 
 	static {
@@ -39,31 +40,37 @@ public final class BcStreamCodec implements StreamCodec {
 	private final EncryptionAlgorithm algorithm;
 	private final EncryptionKeySize keySize;
 
+	@Deprecated(forRemoval = true, since = "4.9 (removal in 2027-12 or later)")
 	public BcStreamCodec(Supplier<LicensedProduct> product, EncryptionAlgorithm algorithm, EncryptionKeySize keySize) {
 		this.product = product;
 		this.algorithm = algorithm;
 		this.keySize = keySize;
 	}
 
+	@Deprecated(forRemoval = true, since = "4.9 (removal in 2027-12 or later)")
 	public BcStreamCodec(Supplier<LicensedProduct> product) {
 		this(product, new EncryptionAlgorithm.Default(), new EncryptionKeySize.Default());
 	}
 
+	@Deprecated(forRemoval = true, since = "4.9 (removal in 2027-12 or later)")
 	@Override
 	public LicensedProduct id() {
 		return product.get();
 	}
 
+	@Deprecated(forRemoval = true, since = "4.9 (removal in 2027-12 or later)")
 	@Override
 	public EncryptionAlgorithm algorithm() {
 		return algorithm;
 	}
 
+	@Deprecated(forRemoval = true, since = "4.9 (removal in 2027-12 or later)")
 	@Override
 	public EncryptionKeySize keySize() {
 		return keySize;
 	}
 
+	@Deprecated(forRemoval = true, since = "4.9 (removal in 2027-12 or later)")
 	@SuppressWarnings("resource")
 	@Override
 	public void createKeyPair(OutputStream publicKey, OutputStream privateKey, String username, String password)
@@ -78,6 +85,7 @@ public final class BcStreamCodec implements StreamCodec {
 		).generate(username, password);
 	}
 
+	@Deprecated(forRemoval = true, since = "4.9 (removal in 2027-12 or later)")
 	@SuppressWarnings("resource")
 	@Override
 	public void encode(InputStream input, OutputStream output, InputStream key, String username, String password)
@@ -91,6 +99,7 @@ public final class BcStreamCodec implements StreamCodec {
 				.produce(new BcResidentSecretKey(key, username).get(), password);
 	}
 
+	@Deprecated(forRemoval = true, since = "4.9 (removal in 2027-12 or later)")
 	@SuppressWarnings("resource")
 	@Override
 	public void decode(InputStream input, OutputStream output, InputStream key, DigestExpectation digest)
@@ -103,6 +112,7 @@ public final class BcStreamCodec implements StreamCodec {
 				.produce(key, digest);
 	}
 
+	@Deprecated(forRemoval = true, since = "4.9 (removal in 2027-12 or later)")
 	@Override
 	public String toString() {
 		return BouncyCastleProvider.PROVIDER_NAME + ";" + algorithm.name() + ";" + keySize.size(); //$NON-NLS-1$ //$NON-NLS-2$

@@ -50,8 +50,10 @@ public abstract class EncryptionKeySize {
 		return Integer.toString(size);
 	}
 
+	@Deprecated(forRemoval = true, since = "4.9 (removal in 2027-12 or later)")
 	public static final class Default extends EncryptionKeySize {
 
+		@Deprecated(forRemoval = true, since = "4.9 (removal in 2027-12 or later)")
 		public Default() {
 			super(1024);
 		}
