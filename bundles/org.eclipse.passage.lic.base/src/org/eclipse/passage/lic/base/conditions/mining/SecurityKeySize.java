@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2020, 2021 ArSysOp
+ * Copyright (c) 2020, 2026 ArSysOp
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
@@ -34,7 +34,7 @@ public final class SecurityKeySize extends BaseNamedData<EncryptionKeySize> {
 				.map(Integer.class::cast) //
 				.map(EncryptionKeySize.Of::new)//
 				.map(EncryptionKeySize.class::cast) // for compiler
-				.orElseGet(EncryptionKeySize.Default::new));
+				.orElseGet(() -> new EncryptionKeySize.Of(2048)));
 	}
 
 	public SecurityKeySize(EncryptionKeySize value) {

@@ -33,8 +33,8 @@ import org.eclipse.passage.lic.api.LicensingException;
 import org.eclipse.passage.lic.api.io.DigestExpectation;
 import org.eclipse.passage.lic.base.io.BaseDigestExpectation;
 import org.eclipse.passage.lic.base.io.FileContent;
-import org.eclipse.passage.lic.bc.BcDigest;
 import org.eclipse.passage.lic.bc.BcRsaStreamCodec;
+import org.eclipse.passage.lic.security.NativeDigest;
 import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("restriction")
@@ -82,7 +82,7 @@ public final class StreamRsaDecodingTest extends BcStreamCodecTest {
 	@Test
 	public void validDigestDoesNotFailDecoding() throws IOException {
 		try {
-			decodeWithDigest(key -> new BaseDigestExpectation(new BcDigest(key).get()));
+			decodeWithDigest(key -> new BaseDigestExpectation(new NativeDigest(key).get()));
 		} catch (LicensingException e) {
 			fail("Decoding for valid data is not supposed to fail"); //$NON-NLS-1$
 		}
@@ -198,7 +198,7 @@ public final class StreamRsaDecodingTest extends BcStreamCodecTest {
 	}
 
 	private interface ThrowingDigestSupplier {
-		DigestExpectation forKey(Path key) throws IOException;
+		DigestExpectation forKey(Path key) throws IOException, LicensingException;
 	}
 
 }

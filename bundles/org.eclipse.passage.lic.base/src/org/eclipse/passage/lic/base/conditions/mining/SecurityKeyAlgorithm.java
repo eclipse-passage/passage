@@ -35,7 +35,7 @@ public final class SecurityKeyAlgorithm extends BaseNamedData<EncryptionAlgorith
 				.filter(value -> !value.isEmpty())//
 				.map(EncryptionAlgorithm.Of::new)//
 				.map(EncryptionAlgorithm.class::cast) // just for compiler
-				.orElseGet(EncryptionAlgorithm.Default::new));
+				.orElseGet(EncryptionAlgorithm.RSA::new));
 	}
 
 	public SecurityKeyAlgorithm(EncryptionAlgorithm value) {

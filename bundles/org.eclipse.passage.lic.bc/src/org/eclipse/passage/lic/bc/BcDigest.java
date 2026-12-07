@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2020, 2021 ArSysOp
+ * Copyright (c) 2020, 2026 ArSysOp
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
@@ -23,19 +23,23 @@ import org.eclipse.passage.lic.base.io.FileContent;
 /**
  * @since 1.1
  */
+@Deprecated(forRemoval = true, since = "4.9 (removal in 2027-12 or later)")
 public final class BcDigest implements Supplier<byte[]> {
 
 	private final byte[] source;
 
+	@Deprecated(forRemoval = true, since = "4.9 (removal in 2027-12 or later)")
 	public BcDigest(byte[] source) {
 		Objects.requireNonNull(source, "BcDigest::source"); //$NON-NLS-1$
 		this.source = source;
 	}
 
+	@Deprecated(forRemoval = true, since = "4.9 (removal in 2027-12 or later)")
 	public BcDigest(Path source) throws IOException {
 		this(new FileContent(source).get());
 	}
 
+	@Deprecated(forRemoval = true, since = "4.9 (removal in 2027-12 or later)")
 	@Override
 	public byte[] get() {
 		SHA512Digest digest = new SHA512Digest();
