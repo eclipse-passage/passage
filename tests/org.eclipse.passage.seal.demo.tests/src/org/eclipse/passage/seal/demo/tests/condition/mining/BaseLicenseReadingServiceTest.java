@@ -52,7 +52,7 @@ import org.eclipse.passage.lic.base.conditions.mining.PersonalLicenseMiningEquip
 import org.eclipse.passage.lic.base.diagnostic.DiagnosticExplained;
 import org.eclipse.passage.lic.base.io.PathFromLicensedProduct;
 import org.eclipse.passage.lic.base.registry.ReadOnlyRegistry;
-import org.eclipse.passage.lic.bc.BcStreamCodec;
+import org.eclipse.passage.lic.bc.BcRsaStreamCodec;
 import org.eclipse.passage.lic.equinox.io.BundleKeyKeeper;
 import org.eclipse.passage.lic.licenses.model.transport.XmiConditionTransport;
 import org.junit.jupiter.api.Test;
@@ -66,7 +66,7 @@ import org.osgi.framework.FrameworkUtil;
 @SuppressWarnings("restriction")
 public final class BaseLicenseReadingServiceTest {
 
-	private final String licence = "e121463c-309e-43a7-b199-189c84ffb753.licen"; //$NON-NLS-1$
+	private final String licence = "b483a387-4ccd-4830-8294-ba7800ee568b.licen"; //$NON-NLS-1$
 
 	@Test
 	public void test(@TempDir Path folder) throws Exception {
@@ -88,7 +88,7 @@ public final class BaseLicenseReadingServiceTest {
 		assertEquals("0.1.0", condition.versionMatch().version()); //$NON-NLS-1$
 		assertEquals(new MatchingRuleCompatible(), condition.versionMatch().rule()); // $NON-NLS-1$
 		assertEquals("prince-to-frog", condition.feature().identifier()); //$NON-NLS-1$
-		assertEquals("os=win", condition.evaluationInstructions().expression()); //$NON-NLS-1$
+		assertEquals("berlin!!os.family=*", condition.evaluationInstructions().expression()); //$NON-NLS-1$
 		assertEquals(new EvaluationType.Hardware(), condition.evaluationInstructions().type());
 		// FIXME: check validity period legally after #566015 is fixed
 		assertTrue(ValidityPeriodClosed.class.isInstance(condition.validityPeriod()));
@@ -122,7 +122,7 @@ public final class BaseLicenseReadingServiceTest {
 	}
 
 	private StreamCodecRegistry codecs() {
-		return () -> new ReadOnlyRegistry<>(Collections.singleton(new BcStreamCodec(this::product)));
+		return () -> new ReadOnlyRegistry<>(Collections.singleton(new BcRsaStreamCodec(this::product)));
 	}
 
 	private ConditionTransportRegistry transports() {
@@ -147,7 +147,7 @@ public final class BaseLicenseReadingServiceTest {
 
 	private Supplier<Path> residence() {
 		return new PathFromLicensedProduct(//
-				() -> Paths.get("resource/org.eclipse.passage.lic.seal.demo.tests.conditions.mining"), //$NON-NLS-1$
+				() -> Paths.get("resource/mining"), //$NON-NLS-1$
 				product());
 	}
 
