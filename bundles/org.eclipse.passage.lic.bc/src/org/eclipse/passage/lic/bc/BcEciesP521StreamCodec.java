@@ -95,7 +95,7 @@ public final class BcEciesP521StreamCodec implements StreamCodec {
 		Objects.requireNonNull(output, "BcEciesStreamCodec::decode::output"); //$NON-NLS-1$
 		Objects.requireNonNull(key, "BcEciesStreamCodec::decode::key"); //$NON-NLS-1$ ;
 		Objects.requireNonNull(digest, "BcEciesStreamCodec::decode::digest"); //$NON-NLS-1$
-		new BcEc(product, algorithm, params, transformation, provider).decode(input, output, key, digest);
+		new BcEc(product, algorithm, params, transformation, provider).decode(input, output, key);
 	}
 
 	@Override
