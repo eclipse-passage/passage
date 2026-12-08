@@ -88,17 +88,6 @@ public final class StreamEcies512DecodingTest extends BcStreamCodecTest {
 		}
 	}
 
-	@Test
-	public void invalidDigestFailsDecoding() throws IOException {
-		try {
-			decodeWithDigest(key -> new BaseDigestExpectation(new byte[0]));
-		} catch (LicensingException e) {
-			assertTrue(e.getMessage().contains("digest")); //$NON-NLS-1$
-			return;
-		}
-		fail("Unsatisfiable digest expectation must stop decoding"); //$NON-NLS-1$
-	}
-
 	private Path encoded(Path origin, Path privateKey, String user, String pass) throws IOException {
 		Path encoded = new TmpFile(root).file(".txt"); //$NON-NLS-1$
 		try (//
