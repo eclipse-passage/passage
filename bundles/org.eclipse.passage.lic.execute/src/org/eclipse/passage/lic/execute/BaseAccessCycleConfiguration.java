@@ -55,7 +55,7 @@ import org.eclipse.passage.lic.base.conditions.mining.PersonalLicenseMiningEquip
 import org.eclipse.passage.lic.base.io.MD5Hashes;
 import org.eclipse.passage.lic.base.registry.ReadOnlyRegistry;
 import org.eclipse.passage.lic.base.restrictions.BasePermissionsExaminationService;
-import org.eclipse.passage.lic.bc.BcRsaStreamCodec;
+import org.eclipse.passage.lic.bc.BcRsa2kStreamCodec;
 import org.eclipse.passage.lic.equinox.io.BundleKeyKeeper;
 import org.eclipse.passage.lic.equinox.requirements.BundleRequirements;
 import org.eclipse.passage.lic.equinox.requirements.ComponentRequirements;
@@ -91,7 +91,7 @@ public abstract class BaseAccessCycleConfiguration implements AccessCycleConfigu
 				new XmiConditionTransport() //
 		));
 		codecs = new ReadOnlyRegistry<>(Arrays.asList(//
-				new BcRsaStreamCodec(product) //
+				new BcRsa2kStreamCodec(product) //
 		));
 		keys = new ReadOnlyRegistry<>(Arrays.asList(//
 				new BundleKeyKeeper(product, bundle.get()) //

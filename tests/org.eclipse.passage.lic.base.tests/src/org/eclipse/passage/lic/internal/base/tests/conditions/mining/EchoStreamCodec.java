@@ -86,7 +86,8 @@ final class EchoStreamCodec implements StreamCodec {
 
 	@Override
 	public String toString() {
-		return "echo;" + algorithm().name() + ";" + keySize().size(); //$NON-NLS-1$ //$NON-NLS-2$
+		return "echo;" + algorithm().name() + ";" + keySize().size() //$NON-NLS-1$ //$NON-NLS-2$
+				+ ";" + ""; //$NON-NLS-1$ //$NON-NLS-2$
 	}
 
 }

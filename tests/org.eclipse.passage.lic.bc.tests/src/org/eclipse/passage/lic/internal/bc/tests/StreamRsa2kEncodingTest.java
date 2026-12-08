@@ -31,14 +31,14 @@ import java.util.Objects;
 import org.eclipse.passage.lic.api.LicensingException;
 import org.eclipse.passage.lic.base.io.FileContent;
 import org.eclipse.passage.lic.base.io.PassageFileExtension;
-import org.eclipse.passage.lic.bc.BcRsaStreamCodec;
+import org.eclipse.passage.lic.bc.BcRsa2kStreamCodec;
 import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("restriction")
-public final class StreamRsaEncodingTest extends BcStreamCodecTest {
+public final class StreamRsa2kEncodingTest extends BcStreamCodecTest {
 
-	public StreamRsaEncodingTest() {
-		super(BcRsaStreamCodec::new);
+	public StreamRsa2kEncodingTest() {
+		super(BcRsa2kStreamCodec::new);
 	}
 
 	@Test

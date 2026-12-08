@@ -30,14 +30,14 @@ import org.eclipse.passage.lic.api.LicensingException;
 import org.eclipse.passage.lic.api.io.DigestExpectation;
 import org.eclipse.passage.lic.base.io.FileContent;
 import org.eclipse.passage.lic.base.io.PassageFileExtension;
-import org.eclipse.passage.lic.bc.BcRsaStreamCodec;
+import org.eclipse.passage.lic.bc.BcRsa2kStreamCodec;
 import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("restriction")
-public final class KeyPairRsaGenerationTest extends BcStreamCodecTest {
+public final class KeyPairRsa2kGenerationTest extends BcStreamCodecTest {
 
-	public KeyPairRsaGenerationTest() {
-		super(BcRsaStreamCodec::new);
+	public KeyPairRsa2kGenerationTest() {
+		super(BcRsa2kStreamCodec::new);
 	}
 
 	@Test

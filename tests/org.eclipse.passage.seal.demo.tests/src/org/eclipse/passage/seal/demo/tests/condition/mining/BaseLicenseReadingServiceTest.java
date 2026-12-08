@@ -52,7 +52,7 @@ import org.eclipse.passage.lic.base.conditions.mining.PersonalLicenseMiningEquip
 import org.eclipse.passage.lic.base.diagnostic.DiagnosticExplained;
 import org.eclipse.passage.lic.base.io.PathFromLicensedProduct;
 import org.eclipse.passage.lic.base.registry.ReadOnlyRegistry;
-import org.eclipse.passage.lic.bc.BcRsaStreamCodec;
+import org.eclipse.passage.lic.bc.BcRsa2kStreamCodec;
 import org.eclipse.passage.lic.equinox.io.BundleKeyKeeper;
 import org.eclipse.passage.lic.licenses.model.transport.XmiConditionTransport;
 import org.junit.jupiter.api.Test;
@@ -122,7 +122,7 @@ public final class BaseLicenseReadingServiceTest {
 	}
 
 	private StreamCodecRegistry codecs() {
-		return () -> new ReadOnlyRegistry<>(Collections.singleton(new BcRsaStreamCodec(this::product)));
+		return () -> new ReadOnlyRegistry<>(Collections.singleton(new BcRsa2kStreamCodec(this::product)));
 	}
 
 	private ConditionTransportRegistry transports() {
