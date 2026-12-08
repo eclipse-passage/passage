@@ -14,11 +14,9 @@ package org.eclipse.passage.lic.security;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
-import java.io.FilterOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.security.KeyFactory;
@@ -49,9 +47,6 @@ import org.eclipse.passage.lic.api.io.EncryptionKeySize;
 import org.eclipse.passage.lic.internal.security.i18n.SecurityMessages;
 
 public final class NativeRsaKeys {
-
-	private static final String PRIVATE_KEY = "PRIVATE KEY"; //$NON-NLS-1$
-	private static final String PUBLIC_KEY = "PUBLIC KEY"; //$NON-NLS-1$
 
 	private final Supplier<LicensedProduct> product;
 	private final EncryptionAlgorithm algorithm;
@@ -92,51 +87,27 @@ public final class NativeRsaKeys {
 			generator.initialize(keySize.size());
 			KeyPair pair = generator.generateKeyPair();
 			persist(pair.getPrivate(), //
-					PRIVATE_KEY, privateKey, //
-					"NativeRsaKeys_create_keys_error_private"); //$NON-NLS-1$
+					privateKey, "NativeRsaKeys_create_keys_error_private"); //$NON-NLS-1$
 			persist(pair.getPublic(), //
-					PUBLIC_KEY, publicKey, //
-					"NativeRsaKeys_create_keys_error_public");//$NON-NLS-1$
+					publicKey, "NativeRsaKeys_create_keys_error_public");//$NON-NLS-1$
 		} catch (NoSuchAlgorithmException e) {
 			throw new LicensingException(e);
 		}
 	}
 
-	private void persist(Key key, String type, OutputStream target, String error) throws LicensingException {
-		PrintWriter writer = new PrintWriter(target, false, StandardCharsets.US_ASCII);
-		writer.printf(begin(type));
-		writer.printf("\n"); //$NON-NLS-1$
-		writer.flush();
-		OutputStream noclose = new FilterOutputStream(target) {
-			@Override
-			public void close() throws IOException {
-				flush();
-			}
-		};
-		try (OutputStream b64 = Base64.getMimeEncoder(64, new byte[] { '\n' }).wrap(noclose)) {
+	private void persist(Key key, OutputStream target, String error) throws LicensingException {
+		try (OutputStream b64 = Base64.getMimeEncoder(64, new byte[] { '\n' }).wrap(target)) {
 			b64.write(key.getEncoded());
 			b64.flush();
 		} catch (IOException e) {
 			throw new LicensingException(SecurityMessages.getString(error), e); // $NON-NLS-1$
 		}
-		writer.printf("\n"); //$NON-NLS-1$
-		writer.printf(end(type));
-		writer.printf("\n"); //$NON-NLS-1$
-		writer.flush();
-	}
-
-	private String begin(String type) {
-		return String.format("-----BEGIN %s-----", type); //$NON-NLS-1$
-	}
-
-	private String end(String type) {
-		return String.format("-----END %s-----", type); //$NON-NLS-1$
 	}
 
 	public void encode(InputStream input, OutputStream output, InputStream key) throws LicensingException {
 		try {
 			byte[] all = key.readAllBytes();
-			X509EncodedKeySpec spec = new X509EncodedKeySpec(decode64(all, PUBLIC_KEY));
+			X509EncodedKeySpec spec = new X509EncodedKeySpec(decode64(all));
 			KeyFactory factory = provider.isPresent() ? KeyFactory.getInstance(algorithm.name(), provider.get())
 					: KeyFactory.getInstance(algorithm.name());
 			PublicKey pk = factory.generatePublic(spec);
@@ -152,7 +123,7 @@ public final class NativeRsaKeys {
 		try {
 			byte[] all = key.readAllBytes();
 			verifyKey(digest, all);
-			PKCS8EncodedKeySpec spec = new PKCS8EncodedKeySpec(decode64(all, PRIVATE_KEY));
+			PKCS8EncodedKeySpec spec = new PKCS8EncodedKeySpec(decode64(all));
 			KeyFactory factory = provider.isPresent() ? KeyFactory.getInstance(algorithm.name(), provider.get())
 					: KeyFactory.getInstance(algorithm.name());
 			PrivateKey pk = factory.generatePrivate(spec);
@@ -165,11 +136,8 @@ public final class NativeRsaKeys {
 		}
 	}
 
-	private byte[] decode64(byte[] all, String type) {
-		String base64 = new String(all, StandardCharsets.UTF_8)//
-				.replace(begin(type), "") //$NON-NLS-1$
-				.replace(end(type), "") //$NON-NLS-1$
-				.replaceAll("\\s", ""); //$NON-NLS-1$ //$NON-NLS-2$
+	private byte[] decode64(byte[] all) {
+		String base64 = new String(all, StandardCharsets.UTF_8).replaceAll("\\s", ""); //$NON-NLS-1$ //$NON-NLS-2$
 		return Base64.getDecoder().decode(base64);
 	}
 
