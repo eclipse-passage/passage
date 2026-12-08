@@ -18,7 +18,6 @@ import java.security.Provider;
 import java.security.Security;
 import java.security.spec.AlgorithmParameterSpec;
 import java.security.spec.ECGenParameterSpec;
-import java.util.Objects;
 import java.util.function.Supplier;
 
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
@@ -64,37 +63,21 @@ public final class BcEcies512StreamCodec implements StreamCodec {
 		return keySize;
 	}
 
-	@SuppressWarnings({ "resource" })
 	@Override
 	public void createKeyPair(OutputStream publicKey, OutputStream privateKey, String username, String password)
 			throws LicensingException {
-		Objects.requireNonNull(publicKey, "BcEciesStreamCodec::createKeyPair::publicKey"); //$NON-NLS-1$
-		Objects.requireNonNull(privateKey, "BcEciesStreamCodec::createKeyPair::privateKey"); //$NON-NLS-1$
-		Objects.requireNonNull(username, "BcEciesStreamCodec::createKeyPair::username"); //$NON-NLS-1$
-		Objects.requireNonNull(password, "BcEciesStreamCodec::createKeyPair::password"); //$NON-NLS-1$
 		new BcEc(product, algorithm, params, transformation, provider).generateKeys(privateKey, publicKey);
 	}
 
-	@SuppressWarnings({ "resource" })
 	@Override
 	public void encode(InputStream input, OutputStream output, InputStream key, String username, String password)
 			throws LicensingException {
-		Objects.requireNonNull(input, "BcEciesStreamCodec::encode::input"); //$NON-NLS-1$
-		Objects.requireNonNull(output, "BcEciesStreamCodec::encode::output"); //$NON-NLS-1$
-		Objects.requireNonNull(key, "BcEciesStreamCodec::encode::key"); //$NON-NLS-1$ ;
-		Objects.requireNonNull(username, "BcEciesStreamCodec::encode::username"); //$NON-NLS-1$
-		Objects.requireNonNull(password, "BcEciesStreamCodec::encode::password"); //$NON-NLS-1$
 		new BcEc(product, algorithm, params, transformation, provider).encode(input, output, key);
 	}
 
-	@SuppressWarnings({ "resource" })
 	@Override
 	public void decode(InputStream input, OutputStream output, InputStream key, DigestExpectation digest)
 			throws LicensingException {
-		Objects.requireNonNull(input, "BcEciesStreamCodec::decode::input"); //$NON-NLS-1$
-		Objects.requireNonNull(output, "BcEciesStreamCodec::decode::output"); //$NON-NLS-1$
-		Objects.requireNonNull(key, "BcEciesStreamCodec::decode::key"); //$NON-NLS-1$ ;
-		Objects.requireNonNull(digest, "BcEciesStreamCodec::decode::digest"); //$NON-NLS-1$
 		new BcEc(product, algorithm, params, transformation, provider).decode(input, output, key, digest);
 	}
 

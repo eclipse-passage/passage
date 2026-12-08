@@ -15,7 +15,6 @@ package org.eclipse.passage.lic.bc;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.security.Security;
-import java.util.Objects;
 import java.util.function.Supplier;
 
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
@@ -72,14 +71,9 @@ public final class BcStreamCodec implements StreamCodec {
 	}
 
 	@Deprecated(forRemoval = true, since = "4.9 (removal in 2027-12 or later)")
-	@SuppressWarnings("resource")
 	@Override
 	public void createKeyPair(OutputStream publicKey, OutputStream privateKey, String username, String password)
 			throws LicensingException {
-		Objects.requireNonNull(publicKey, "BcStreamCodec::createKeyPair::publicKey"); //$NON-NLS-1$
-		Objects.requireNonNull(privateKey, "BcStreamCodec::createKeyPair::privateKey"); //$NON-NLS-1$
-		Objects.requireNonNull(username, "BcStreamCodec::createKeyPair::username"); //$NON-NLS-1$
-		Objects.requireNonNull(password, "BcStreamCodec::createKeyPair::password"); //$NON-NLS-1$
 		new BcKeyPair( //
 				new BcKeyPair.Targets(publicKey, privateKey), //
 				new BcKeyPair.EncryptionParameters(algorithm, keySize) //
@@ -87,28 +81,17 @@ public final class BcStreamCodec implements StreamCodec {
 	}
 
 	@Deprecated(forRemoval = true, since = "4.9 (removal in 2027-12 or later)")
-	@SuppressWarnings("resource")
 	@Override
 	public void encode(InputStream input, OutputStream output, InputStream key, String username, String password)
 			throws LicensingException {
-		Objects.requireNonNull(input, "BcStreamCodec::encode::input"); //$NON-NLS-1$
-		Objects.requireNonNull(output, "BcStreamCodec::encode::output"); //$NON-NLS-1$
-		Objects.requireNonNull(key, "BcStreamCodec::encode::key"); //$NON-NLS-1$ ;
-		Objects.requireNonNull(username, "BcStreamCodec::encode::username"); //$NON-NLS-1$
-		Objects.requireNonNull(password, "BcStreamCodec::encode::password"); //$NON-NLS-1$
 		new BcEncodedStream(product.get(), input, output)//
 				.produce(new BcResidentSecretKey(key, username).get(), password);
 	}
 
 	@Deprecated(forRemoval = true, since = "4.9 (removal in 2027-12 or later)")
-	@SuppressWarnings("resource")
 	@Override
 	public void decode(InputStream input, OutputStream output, InputStream key, DigestExpectation digest)
 			throws LicensingException {
-		Objects.requireNonNull(input, "BcStreamCodec::decode::input"); //$NON-NLS-1$
-		Objects.requireNonNull(output, "BcStreamCodec::decode::output"); //$NON-NLS-1$
-		Objects.requireNonNull(key, "BcStreamCodec::decode::key"); //$NON-NLS-1$ ;
-		Objects.requireNonNull(digest, "BcStreamCodec::decode::digest"); //$NON-NLS-1$
 		new BcDecodedStream(product.get(), input, output)//
 				.produce(key, digest);
 	}

@@ -17,7 +17,6 @@ import java.io.OutputStream;
 import java.security.Provider;
 import java.security.spec.AlgorithmParameterSpec;
 import java.security.spec.MGF1ParameterSpec;
-import java.util.Objects;
 import java.util.function.Supplier;
 
 import javax.crypto.spec.OAEPParameterSpec;
@@ -67,38 +66,25 @@ public final class BcRsa2kStreamCodec implements StreamCodec {
 		return keySize;
 	}
 
-	@SuppressWarnings({ "resource", "restriction" })
+	@SuppressWarnings({ "restriction" })
 	@Override
 	public void createKeyPair(OutputStream publicKey, OutputStream privateKey, String username, String password)
 			throws LicensingException {
-		Objects.requireNonNull(publicKey, "BcRsa2kStreamCodec::createKeyPair::publicKey"); //$NON-NLS-1$
-		Objects.requireNonNull(privateKey, "BcRsa2kStreamCodec::createKeyPair::privateKey"); //$NON-NLS-1$
-		Objects.requireNonNull(username, "BcRsa2kStreamCodec::createKeyPair::username"); //$NON-NLS-1$
-		Objects.requireNonNull(password, "BcRsa2kStreamCodec::createKeyPair::password"); //$NON-NLS-1$
 		new NativeRsa(product, algorithm, keySize, transformation, params, provider).generateKeys(privateKey,
 				publicKey);
 	}
 
-	@SuppressWarnings({ "resource", "restriction" })
+	@SuppressWarnings({ "restriction" })
 	@Override
 	public void encode(InputStream input, OutputStream output, InputStream key, String username, String password)
 			throws LicensingException {
-		Objects.requireNonNull(input, "BcRsa2kStreamCodec::encode::input"); //$NON-NLS-1$
-		Objects.requireNonNull(output, "BcRsa2kStreamCodec::encode::output"); //$NON-NLS-1$
-		Objects.requireNonNull(key, "BcRsa2kStreamCodec::encode::key"); //$NON-NLS-1$ ;
-		Objects.requireNonNull(username, "BcRsa2kStreamCodec::encode::username"); //$NON-NLS-1$
-		Objects.requireNonNull(password, "BcRsa2kStreamCodec::encode::password"); //$NON-NLS-1$
 		new NativeRsa(product, algorithm, keySize, transformation, params, provider).encode(input, output, key);
 	}
 
-	@SuppressWarnings({ "resource", "restriction" })
+	@SuppressWarnings({ "restriction" })
 	@Override
 	public void decode(InputStream input, OutputStream output, InputStream key, DigestExpectation digest)
 			throws LicensingException {
-		Objects.requireNonNull(input, "BcRsa2kStreamCodec::decode::input"); //$NON-NLS-1$
-		Objects.requireNonNull(output, "BcRsa2kStreamCodec::decode::output"); //$NON-NLS-1$
-		Objects.requireNonNull(key, "BcRsa2kStreamCodec::decode::key"); //$NON-NLS-1$ ;
-		Objects.requireNonNull(digest, "BcRsa2kStreamCodec::decode::digest"); //$NON-NLS-1$
 		new NativeRsa(product, algorithm, keySize, transformation, params, provider).decode(input, output, key, digest);
 	}
 

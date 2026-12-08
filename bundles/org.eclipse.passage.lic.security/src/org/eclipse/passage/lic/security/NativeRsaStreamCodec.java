@@ -16,7 +16,6 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.security.spec.AlgorithmParameterSpec;
 import java.security.spec.MGF1ParameterSpec;
-import java.util.Objects;
 import java.util.function.Supplier;
 
 import javax.crypto.spec.OAEPParameterSpec;
@@ -60,37 +59,21 @@ public final class NativeRsaStreamCodec implements StreamCodec {
 		return keySize;
 	}
 
-	@SuppressWarnings("resource")
 	@Override
 	public void createKeyPair(OutputStream publicKey, OutputStream privateKey, String username, String password)
 			throws LicensingException {
-		Objects.requireNonNull(publicKey, "NativeRsaStreamCodec::createKeyPair::publicKey"); //$NON-NLS-1$
-		Objects.requireNonNull(privateKey, "NativeRsaStreamCodec::createKeyPair::privateKey"); //$NON-NLS-1$
-		Objects.requireNonNull(username, "NativeRsaStreamCodec::createKeyPair::username"); //$NON-NLS-1$
-		Objects.requireNonNull(password, "NativeRsaStreamCodec::createKeyPair::password"); //$NON-NLS-1$
 		new NativeRsa(product, algorithm, keySize, transformation, params).generateKeys(privateKey, publicKey);
 	}
 
-	@SuppressWarnings("resource")
 	@Override
 	public void encode(InputStream input, OutputStream output, InputStream key, String username, String password)
 			throws LicensingException {
-		Objects.requireNonNull(input, "NativeRsaStreamCodec::encode::input"); //$NON-NLS-1$
-		Objects.requireNonNull(output, "NativeRsaStreamCodec::encode::output"); //$NON-NLS-1$
-		Objects.requireNonNull(key, "NativeRsaStreamCodec::encode::key"); //$NON-NLS-1$ ;
-		Objects.requireNonNull(username, "NativeRsaStreamCodec::encode::username"); //$NON-NLS-1$
-		Objects.requireNonNull(password, "NativeRsaStreamCodec::encode::password"); //$NON-NLS-1$
 		new NativeRsa(product, algorithm, keySize, transformation, params).encode(input, output, key);
 	}
 
-	@SuppressWarnings("resource")
 	@Override
 	public void decode(InputStream input, OutputStream output, InputStream key, DigestExpectation digest)
 			throws LicensingException {
-		Objects.requireNonNull(input, "NativeRsaStreamCodec::decode::input"); //$NON-NLS-1$
-		Objects.requireNonNull(output, "NativeRsaStreamCodec::decode::output"); //$NON-NLS-1$
-		Objects.requireNonNull(key, "NativeRsaStreamCodec::decode::key"); //$NON-NLS-1$ ;
-		Objects.requireNonNull(digest, "NativeRsaStreamCodec::decode::digest"); //$NON-NLS-1$
 		new NativeRsa(product, algorithm, keySize, transformation, params).decode(input, output, key, digest);
 	}
 
