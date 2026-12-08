@@ -14,8 +14,13 @@ package org.eclipse.passage.lic.security;
 
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.security.spec.AlgorithmParameterSpec;
+import java.security.spec.MGF1ParameterSpec;
 import java.util.Objects;
 import java.util.function.Supplier;
+
+import javax.crypto.spec.OAEPParameterSpec;
+import javax.crypto.spec.PSource;
 
 import org.eclipse.passage.lic.api.LicensedProduct;
 import org.eclipse.passage.lic.api.LicensingException;
@@ -29,6 +34,12 @@ public final class NativeRsaStreamCodec implements StreamCodec {
 	private final Supplier<LicensedProduct> product;
 	private final EncryptionAlgorithm algorithm = new EncryptionAlgorithm.RSA();
 	private final EncryptionKeySize keySize = new EncryptionKeySize.Of(2048);
+	private final String transformation = "RSA/ECB/OAEPWithSHA-256AndMGF1Padding"; //$NON-NLS-1$ v
+	private final AlgorithmParameterSpec params = new OAEPParameterSpec(//
+			"SHA-256", //$NON-NLS-1$
+			"MGF1", //$NON-NLS-1$
+			new MGF1ParameterSpec("SHA-256"), //$NON-NLS-1$
+			PSource.PSpecified.DEFAULT);
 
 	public NativeRsaStreamCodec(Supplier<LicensedProduct> product) {
 		this.product = product;
@@ -57,7 +68,7 @@ public final class NativeRsaStreamCodec implements StreamCodec {
 		Objects.requireNonNull(privateKey, "NativeRsaStreamCodec::createKeyPair::privateKey"); //$NON-NLS-1$
 		Objects.requireNonNull(username, "NativeRsaStreamCodec::createKeyPair::username"); //$NON-NLS-1$
 		Objects.requireNonNull(password, "NativeRsaStreamCodec::createKeyPair::password"); //$NON-NLS-1$
-		new NativeRsaKeys(product, algorithm, keySize).generateKeys(privateKey, publicKey);
+		new NativeRsa(product, algorithm, keySize, transformation, params).generateKeys(privateKey, publicKey);
 	}
 
 	@SuppressWarnings("resource")
@@ -69,7 +80,7 @@ public final class NativeRsaStreamCodec implements StreamCodec {
 		Objects.requireNonNull(key, "NativeRsaStreamCodec::encode::key"); //$NON-NLS-1$ ;
 		Objects.requireNonNull(username, "NativeRsaStreamCodec::encode::username"); //$NON-NLS-1$
 		Objects.requireNonNull(password, "NativeRsaStreamCodec::encode::password"); //$NON-NLS-1$
-		new NativeRsaKeys(product, algorithm, keySize).encode(input, output, key);
+		new NativeRsa(product, algorithm, keySize, transformation, params).encode(input, output, key);
 	}
 
 	@SuppressWarnings("resource")
@@ -80,13 +91,13 @@ public final class NativeRsaStreamCodec implements StreamCodec {
 		Objects.requireNonNull(output, "NativeRsaStreamCodec::decode::output"); //$NON-NLS-1$
 		Objects.requireNonNull(key, "NativeRsaStreamCodec::decode::key"); //$NON-NLS-1$ ;
 		Objects.requireNonNull(digest, "NativeRsaStreamCodec::decode::digest"); //$NON-NLS-1$
-		new NativeRsaKeys(product, algorithm, keySize).decode(input, output, key, digest);
+		new NativeRsa(product, algorithm, keySize, transformation, params).decode(input, output, key, digest);
 	}
 
 	@Override
 	public String toString() {
 		return "NATIVE" + ";" + algorithm.name() + ";" + keySize.size() //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
-				+ ";" + "RSA/ECB/OAEPWithSHA-256AndMGF1Padding"; //$NON-NLS-1$ //$NON-NLS-2$
+				+ ";" + transformation; //$NON-NLS-1$
 	}
 
 }

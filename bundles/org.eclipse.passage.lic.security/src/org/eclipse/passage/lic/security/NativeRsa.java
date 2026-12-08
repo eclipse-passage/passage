@@ -27,7 +27,7 @@ import java.security.PrivateKey;
 import java.security.Provider;
 import java.security.PublicKey;
 import java.security.interfaces.RSAPublicKey;
-import java.security.spec.MGF1ParameterSpec;
+import java.security.spec.AlgorithmParameterSpec;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.Base64;
@@ -36,8 +36,6 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 import javax.crypto.Cipher;
-import javax.crypto.spec.OAEPParameterSpec;
-import javax.crypto.spec.PSource;
 
 import org.eclipse.passage.lic.api.LicensedProduct;
 import org.eclipse.passage.lic.api.LicensingException;
@@ -46,26 +44,33 @@ import org.eclipse.passage.lic.api.io.EncryptionAlgorithm;
 import org.eclipse.passage.lic.api.io.EncryptionKeySize;
 import org.eclipse.passage.lic.internal.security.i18n.SecurityMessages;
 
-public final class NativeRsaKeys {
+public final class NativeRsa {
 
 	private final Supplier<LicensedProduct> product;
 	private final EncryptionAlgorithm algorithm;
 	private final EncryptionKeySize keySize;
+	private final String transformation;
 	private final Optional<Provider> provider;
+	private final AlgorithmParameterSpec params;
 
-	public NativeRsaKeys(Supplier<LicensedProduct> product, EncryptionAlgorithm algorithm, EncryptionKeySize keySize) {
-		this.product = Objects.requireNonNull(product);
-		this.algorithm = Objects.requireNonNull(algorithm);
-		this.keySize = Objects.requireNonNull(keySize);
-		this.provider = Optional.empty();
+	public NativeRsa(Supplier<LicensedProduct> product, EncryptionAlgorithm algorithm, EncryptionKeySize keySize,
+			String transformation, AlgorithmParameterSpec params) {
+		this(product, algorithm, keySize, transformation, params, Optional.empty());
 	}
 
-	public NativeRsaKeys(Supplier<LicensedProduct> product, EncryptionAlgorithm algorithm, EncryptionKeySize keySize,
-			Provider provider) {
+	public NativeRsa(Supplier<LicensedProduct> product, EncryptionAlgorithm algorithm, EncryptionKeySize keySize,
+			String transformation, AlgorithmParameterSpec params, Provider provider) {
+		this(product, algorithm, keySize, transformation, params, Optional.of(provider));
+	}
+
+	private NativeRsa(Supplier<LicensedProduct> product, EncryptionAlgorithm algorithm, EncryptionKeySize keySize,
+			String transformation, AlgorithmParameterSpec params, Optional<Provider> provider) {
 		this.product = Objects.requireNonNull(product);
 		this.algorithm = Objects.requireNonNull(algorithm);
 		this.keySize = Objects.requireNonNull(keySize);
-		this.provider = Optional.of(provider);
+		this.transformation = Objects.requireNonNull(transformation);
+		this.provider = provider;
+		this.params = Objects.requireNonNull(params);
 	}
 
 	private void verifyKey(DigestExpectation digest, byte[] key) throws LicensingException {
@@ -76,7 +81,7 @@ public final class NativeRsaKeys {
 			return;
 		}
 		throw new LicensingException(//
-				String.format(SecurityMessages.getString("NativeRsaKeys_encode_error_digest"), product)); //$NON-NLS-1$
+				String.format(SecurityMessages.getString("NativeRsa_encode_error_digest"), product)); //$NON-NLS-1$
 	}
 
 	public void generateKeys(OutputStream publicKey, OutputStream privateKey) throws LicensingException {
@@ -87,9 +92,9 @@ public final class NativeRsaKeys {
 			generator.initialize(keySize.size());
 			KeyPair pair = generator.generateKeyPair();
 			persist(pair.getPrivate(), //
-					privateKey, "NativeRsaKeys_create_keys_error_private"); //$NON-NLS-1$
+					privateKey, "NativeRsa_create_keys_error_private"); //$NON-NLS-1$
 			persist(pair.getPublic(), //
-					publicKey, "NativeRsaKeys_create_keys_error_public");//$NON-NLS-1$
+					publicKey, "NativeRsa_create_keys_error_public");//$NON-NLS-1$
 		} catch (NoSuchAlgorithmException e) {
 			throw new LicensingException(e);
 		}
@@ -142,16 +147,9 @@ public final class NativeRsaKeys {
 	}
 
 	private void processFile(InputStream input, OutputStream output, Key key, int mode, int max) throws Exception {
-		// FIXME: AF: perhaps we need to introduce EncryptionTransformationList
-		String transformation = "RSA/ECB/OAEPWithSHA-256AndMGF1Padding"; //$NON-NLS-1$
 		Cipher cipher = provider.isPresent() ? Cipher.getInstance(transformation, provider.get())
 				: Cipher.getInstance(transformation);
-		OAEPParameterSpec oaep = new OAEPParameterSpec(//
-				"SHA-256", //$NON-NLS-1$
-				"MGF1", //$NON-NLS-1$
-				new MGF1ParameterSpec("SHA-256"), //$NON-NLS-1$
-				PSource.PSpecified.DEFAULT);
-		cipher.init(mode, key, oaep);
+		cipher.init(mode, key, params);
 		try (BufferedInputStream in = new BufferedInputStream(input);
 				BufferedOutputStream out = new BufferedOutputStream(output)) {
 			byte[] buffer = new byte[max];
