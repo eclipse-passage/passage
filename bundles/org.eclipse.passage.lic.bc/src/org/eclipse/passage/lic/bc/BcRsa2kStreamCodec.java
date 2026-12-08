@@ -30,14 +30,14 @@ import org.eclipse.passage.lic.security.NativeRsaKeys;
 /**
  * @since 4.9
  */
-public final class BcRsaStreamCodec implements StreamCodec {
+public final class BcRsa2kStreamCodec implements StreamCodec {
 
 	private final Supplier<LicensedProduct> product;
 	private final EncryptionAlgorithm algorithm = new EncryptionAlgorithm.RSA();
 	private final EncryptionKeySize keySize = new EncryptionKeySize.Of(2048);
 	private final Provider provider = new BouncyCastleProvider();
 
-	public BcRsaStreamCodec(Supplier<LicensedProduct> product) {
+	public BcRsa2kStreamCodec(Supplier<LicensedProduct> product) {
 		this.product = product;
 	}
 
@@ -60,10 +60,10 @@ public final class BcRsaStreamCodec implements StreamCodec {
 	@Override
 	public void createKeyPair(OutputStream publicKey, OutputStream privateKey, String username, String password)
 			throws LicensingException {
-		Objects.requireNonNull(publicKey, "BcRsaStreamCodec::createKeyPair::publicKey"); //$NON-NLS-1$
-		Objects.requireNonNull(privateKey, "BcRsaStreamCodec::createKeyPair::privateKey"); //$NON-NLS-1$
-		Objects.requireNonNull(username, "BcRsaStreamCodec::createKeyPair::username"); //$NON-NLS-1$
-		Objects.requireNonNull(password, "BcRsaStreamCodec::createKeyPair::password"); //$NON-NLS-1$
+		Objects.requireNonNull(publicKey, "BcRsa2kStreamCodec::createKeyPair::publicKey"); //$NON-NLS-1$
+		Objects.requireNonNull(privateKey, "BcRsa2kStreamCodec::createKeyPair::privateKey"); //$NON-NLS-1$
+		Objects.requireNonNull(username, "BcRsa2kStreamCodec::createKeyPair::username"); //$NON-NLS-1$
+		Objects.requireNonNull(password, "BcRsa2kStreamCodec::createKeyPair::password"); //$NON-NLS-1$
 		new NativeRsaKeys(product, algorithm, keySize, provider).generateKeys(privateKey, publicKey);
 	}
 
@@ -71,11 +71,11 @@ public final class BcRsaStreamCodec implements StreamCodec {
 	@Override
 	public void encode(InputStream input, OutputStream output, InputStream key, String username, String password)
 			throws LicensingException {
-		Objects.requireNonNull(input, "BcRsaStreamCodec::encode::input"); //$NON-NLS-1$
-		Objects.requireNonNull(output, "BcRsaStreamCodec::encode::output"); //$NON-NLS-1$
-		Objects.requireNonNull(key, "BcRsaStreamCodec::encode::key"); //$NON-NLS-1$ ;
-		Objects.requireNonNull(username, "BcRsaStreamCodec::encode::username"); //$NON-NLS-1$
-		Objects.requireNonNull(password, "BcRsaStreamCodec::encode::password"); //$NON-NLS-1$
+		Objects.requireNonNull(input, "BcRsa2kStreamCodec::encode::input"); //$NON-NLS-1$
+		Objects.requireNonNull(output, "BcRsa2kStreamCodec::encode::output"); //$NON-NLS-1$
+		Objects.requireNonNull(key, "BcRsa2kStreamCodec::encode::key"); //$NON-NLS-1$ ;
+		Objects.requireNonNull(username, "BcRsa2kStreamCodec::encode::username"); //$NON-NLS-1$
+		Objects.requireNonNull(password, "BcRsa2kStreamCodec::encode::password"); //$NON-NLS-1$
 		new NativeRsaKeys(product, algorithm, keySize, provider).encode(input, output, key);
 	}
 
@@ -83,16 +83,17 @@ public final class BcRsaStreamCodec implements StreamCodec {
 	@Override
 	public void decode(InputStream input, OutputStream output, InputStream key, DigestExpectation digest)
 			throws LicensingException {
-		Objects.requireNonNull(input, "BcRsaStreamCodec::decode::input"); //$NON-NLS-1$
-		Objects.requireNonNull(output, "BcRsaStreamCodec::decode::output"); //$NON-NLS-1$
-		Objects.requireNonNull(key, "BcRsaStreamCodec::decode::key"); //$NON-NLS-1$ ;
-		Objects.requireNonNull(digest, "BcRsaStreamCodec::decode::digest"); //$NON-NLS-1$
+		Objects.requireNonNull(input, "BcRsa2kStreamCodec::decode::input"); //$NON-NLS-1$
+		Objects.requireNonNull(output, "BcRsa2kStreamCodec::decode::output"); //$NON-NLS-1$
+		Objects.requireNonNull(key, "BcRsa2kStreamCodec::decode::key"); //$NON-NLS-1$ ;
+		Objects.requireNonNull(digest, "BcRsa2kStreamCodec::decode::digest"); //$NON-NLS-1$
 		new NativeRsaKeys(product, algorithm, keySize, provider).decode(input, output, key, digest);
 	}
 
 	@Override
 	public String toString() {
-		return BouncyCastleProvider.PROVIDER_NAME + ";" + algorithm.name() + ";" + keySize.size(); //$NON-NLS-1$ //$NON-NLS-2$
+		return BouncyCastleProvider.PROVIDER_NAME + ";" + algorithm.name() + ";" + keySize.size() //$NON-NLS-1$ //$NON-NLS-2$
+				+ ";" + "RSA/ECB/OAEPWithSHA-256AndMGF1Padding"; //$NON-NLS-1$ //$NON-NLS-2$
 	}
 
 }

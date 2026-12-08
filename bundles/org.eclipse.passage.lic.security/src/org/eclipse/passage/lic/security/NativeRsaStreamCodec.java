@@ -85,7 +85,8 @@ public final class NativeRsaStreamCodec implements StreamCodec {
 
 	@Override
 	public String toString() {
-		return "NATIVE" + ";" + algorithm.name() + ";" + keySize.size(); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+		return "NATIVE" + ";" + algorithm.name() + ";" + keySize.size() //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+				+ ";" + "RSA/ECB/OAEPWithSHA-256AndMGF1Padding"; //$NON-NLS-1$ //$NON-NLS-2$
 	}
 
 }

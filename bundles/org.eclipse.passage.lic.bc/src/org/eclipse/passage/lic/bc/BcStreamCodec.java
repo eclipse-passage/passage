@@ -19,6 +19,7 @@ import java.util.Objects;
 import java.util.function.Supplier;
 
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
+import org.bouncycastle.openpgp.PGPUtil;
 import org.eclipse.passage.lic.api.LicensedProduct;
 import org.eclipse.passage.lic.api.LicensingException;
 import org.eclipse.passage.lic.api.io.DigestExpectation;
@@ -115,7 +116,8 @@ public final class BcStreamCodec implements StreamCodec {
 	@Deprecated(forRemoval = true, since = "4.9 (removal in 2027-12 or later)")
 	@Override
 	public String toString() {
-		return BouncyCastleProvider.PROVIDER_NAME + ";" + algorithm.name() + ";" + keySize.size(); //$NON-NLS-1$ //$NON-NLS-2$
+		return BouncyCastleProvider.PROVIDER_NAME + ";" + algorithm.name() + ";" + keySize.size() //$NON-NLS-1$ //$NON-NLS-2$
+				+ ";" + PGPUtil.SHA512; //$NON-NLS-1$
 	}
 
 }
