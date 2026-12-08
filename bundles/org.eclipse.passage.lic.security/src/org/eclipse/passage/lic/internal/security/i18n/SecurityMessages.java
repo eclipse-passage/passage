@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2019, 2025 ArSysOp and others
+ * Copyright (c) 2026 ArSysOp and others
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
@@ -8,8 +8,7 @@
  * SPDX-License-Identifier: EPL-2.0
  *
  * Contributors:
- *     Elena Parovyshnaya <elena.parovyshnaya@gmail.com> - initial API and implementation
- *     ArSysOp - ongoing support
+ *     ArSysOp - initial API and implementation, ongoing support
  *******************************************************************************/
 package org.eclipse.passage.lic.internal.security.i18n;
 
