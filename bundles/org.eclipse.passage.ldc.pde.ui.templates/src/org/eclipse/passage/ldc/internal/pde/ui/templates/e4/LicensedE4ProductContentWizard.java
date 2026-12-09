@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2019, 2021 ArSysOp
+ * Copyright (c) 2019, 2026 ArSysOp
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
@@ -26,9 +26,4 @@ public class LicensedE4ProductContentWizard extends NewPluginTemplateWizard {
 		};
 	}
 
-	@Deprecated
-	@Override
-	public String[] getImportPackages() {
-		return new String[] { "javax.inject;version=\"[1.0.0,2.0.0)\"" }; //$NON-NLS-1$
-	}
 }

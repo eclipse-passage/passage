@@ -5,6 +5,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import org.eclipse.jface.viewers.IStructuredContentProvider;
+
 import $packageName$.magic.Creatures;
 import $packageName$.magic.service.Creature;
 import $packageName$.magic.service.Shape;
