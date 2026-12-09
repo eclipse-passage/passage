@@ -2,8 +2,9 @@ package $packageName$;
 
 import org.eclipse.jface.viewers.ILabelProvider;
 import org.eclipse.jface.viewers.ILabelProviderListener;
-import $packageName$.magic.service.Creature;
 import org.eclipse.swt.graphics.Image;
+
+import $packageName$.magic.service.Creature;
 
 final class CreatureLabelProvider implements ILabelProvider {
 

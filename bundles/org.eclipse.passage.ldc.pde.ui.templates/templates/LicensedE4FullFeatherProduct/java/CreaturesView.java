@@ -5,10 +5,7 @@ import java.util.Objects;
 import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.jface.viewers.ListViewer;
 import org.eclipse.jface.viewers.StructuredSelection;
-import $packageName$.magic.Creatures;
-import $packageName$.magic.service.Creature;
-import $packageName$.magic.service.Magic;
-import $packageName$.magic.service.Shape;
+import org.eclipse.passage.lic.api.FeatureIdentifier;
 import org.eclipse.passage.lic.equinox.EquinoxPassage;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.SelectionListener;
@@ -22,15 +19,20 @@ import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.List;
 import org.eclipse.swt.widgets.Text;
 
+import $packageName$.magic.Creatures;
+import $packageName$.magic.service.Creature;
+import $packageName$.magic.service.Magic;
+import $packageName$.magic.service.Shape;
+
 public final class CreaturesView {
 
 	private final Creatures creatures;
 	private final Shape shape;
 	private final Magic magic;
-	private final String feature;
+	private final FeatureIdentifier feature;
 
 	//FIXME: evolve constructor parameters: describe the magic by a single interface
-	CreaturesView(Creatures creatures, Shape shape, Magic magic, String feature) {
+	CreaturesView(Creatures creatures, Shape shape, Magic magic, FeatureIdentifier feature) {
 		Objects.requireNonNull(creatures);
 		Objects.requireNonNull(shape);
 		Objects.requireNonNull(magic);
